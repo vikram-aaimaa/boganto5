@@ -241,16 +241,28 @@ const AdminPanel = () => {
       
       // Add editing blog ID FIRST if updating (critical for backend to detect update vs create)
       if (editingBlog && editingBlog.id) {
-        formPayload.append('id', editingBlog.id)
-        console.log('Updating blog with ID:', editingBlog.id)
+        const blogId = String(editingBlog.id) // Ensure it's a string
+        formPayload.append('id', blogId)
+        console.log('Updating blog with ID:', blogId, 'Type:', typeof blogId)
+        console.log('Full editingBlog object:', editingBlog)
       } else {
         console.log('Creating new blog')
       }
       
-      // Add required fields
-      formPayload.append('title', formData.title)
-      formPayload.append('content', formData.content)
-      formPayload.append('category_id', formData.category_id)
+      // Add required fields - ensure values are not empty
+      const title = formData.title ? String(formData.title).trim() : ''
+      const content = formData.content ? String(formData.content).trim() : ''
+      const categoryId = formData.category_id ? String(formData.category_id) : ''
+      
+      if (!title || !content || !categoryId) {
+        showToast('Please fill in all required fields: Title, Content, and Category', 'error')
+        setLoading(false)
+        return
+      }
+      
+      formPayload.append('title', title)
+      formPayload.append('content', content)
+      formPayload.append('category_id', categoryId)
       
       // Add other fields
       Object.keys(formData).forEach(key => {
